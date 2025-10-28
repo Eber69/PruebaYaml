@@ -1,0 +1,62 @@
+name: Practica Node.js
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  instalar-node:
+    name: Instalacion de Node.js
+    runs-on: ubuntu-latest
+    steps:
+      - name: Instalar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      
+      - name: Verificar instalacion
+        run: |
+          echo "Node.js instalado correctamente"
+          node --version
+          npm --version
+      
+      - name: Instalacion exitosa
+        if: ${{ success() }}
+        run: echo "Node.js listo para usar"
+
+  usar-node:
+    name: Ejecutar tareas con Node
+    runs-on: ubuntu-latest
+    needs: instalar-node
+    steps:
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      
+      - name: Crear archivo JavaScript
+        run: |
+          echo "console.log('Hola desde Node.js');" > hola.js
+          echo "console.log('Fecha:', new Date());" >> hola.js
+      
+      - name: Ejecutar el script
+        run: node hola.js
+      
+      - name: Crear package.json
+        run: |
+          cat > package.json << EOF
+          {
+            "name": "practica-yaml",
+            "version": "1.0.0",
+            "description": "Practica de GitHub Actions"
+          }
+          EOF
+      
+      - name: Mostrar contenido
+        run: cat package.json
+      
+      - name: Trabajo completado
+        if: ${{ success() }}
+        run: echo "Todas las tareas completadas"
